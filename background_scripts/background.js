@@ -16,7 +16,8 @@ function cookieUpdate() {
         let package = {
           bgColour: cookieVal.bgColour || null,
           pgColour: cookieVal.pgColour || null,
-          txtColour: cookieVal.txtColour || null
+          txtColour: cookieVal.txtColour || null,
+          preset: cookieVal.preset || null
         }
 
         browser.tabs.sendMessage(tabs[0].id, package);

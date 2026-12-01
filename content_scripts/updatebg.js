@@ -1,9 +1,52 @@
 browser.runtime.onMessage.addListener(updateBg);
 
-// function that updates the page styling
-function updateBg(request, sender, sendResponse) {  
+// set once colours/reset have been explicitly sent for this doc, so the
+// saved default never overwrites a per-doc choice that arrived first
+let explicitlyStyled = false;
+
+// colours currently applied to this doc (null if unstyled)
+let currentColours = null;
+
+// apply the saved default colours (if any) as soon as the doc loads
+browser.storage.local.get("defaultColours").then((result) => {
+  if (result.defaultColours && !explicitlyStyled) {
+    applyColours(result.defaultColours);
+  }
+});
+
+// handle messages from the popup / background script
+function updateBg(request, sender, sendResponse) {
+  // popup asking what's applied (used by "Save as Default")
+  if (request.getColours) {
+    return Promise.resolve(currentColours);
+  }
 
   if (request.bgColour || request.txtColour || request.pgColour){
+    explicitlyStyled = true;
+    applyColours(request);
+  } else if (request.reset){
+    explicitlyStyled = true;
+    removeStyle();
+  }
+}
+
+function removeStyle() {
+  currentColours = null;
+  let oldStyle = document.getElementsByClassName("rayStyleSheet")[0]
+  if (oldStyle != null){
+    oldStyle.remove()
+  }
+}
+
+// function that updates the page styling
+function applyColours(request) {
+  currentColours = {
+    bgColour: request.bgColour || null,
+    pgColour: request.pgColour || null,
+    txtColour: request.txtColour || null,
+    preset: request.preset || null
+  };
+  {
     console.log("colour update!")
 
     //reset previous style sheet
@@ -15,13 +58,13 @@ function updateBg(request, sender, sendResponse) {
     var styleSheet = document.createElement("style")
     styleSheet.className = "rayStyleSheet"
 
-    textColour = request.txtColour;
-    pageColour = request.pgColour;
-    bgColour = request.bgColour;
+    const textColour = request.txtColour;
+    const pageColour = request.pgColour;
+    const bgColour = request.bgColour;
 
-    blueAccent = "#5757ff"
-    blueAccent2 = "#8080ff"
-    redAccent = "#ee6464"
+    const blueAccent = "#5757ff"
+    const blueAccent2 = "#8080ff"
+    const redAccent = "#ee6464"
 
     var master_styles = "";
 
@@ -290,19 +333,8 @@ function updateBg(request, sender, sendResponse) {
       `
 
     styleSheet.textContent = master_styles
-    document.head.appendChild(styleSheet)
-
-    //remove the new stylesheet
-  } else if (request.reset){
-
-    let newStyle = document.getElementsByClassName("rayStyleSheet")[0]
-    if (newStyle != null){
-      newStyle.remove()
-    }
-    else {
-      console.log("nothing to change :)")
-    }
-    
+    // head may not exist yet when running at document_start
+    ;(document.head || document.documentElement).appendChild(styleSheet)
   }
 
 
