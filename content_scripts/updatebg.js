@@ -86,8 +86,38 @@ function applyColours(request) {
           fill: ${pageColour};
         }
 
+        /* newer Docs page containers (kept minimal: broader rules were
+           painting over the document text) */
+        .kix-page-paginated,
+        .kix-page {
+          background-color: ${pageColour} !important;
+        }
+
+        /* tabs / outline side panel (current + older class names) */
+        .navigation-widget-unified-styling,
+        .navigation-widget,
+        .navigation-widget-content,
+        .outlines-widget,
+        .outlines-widget-chaptered,
+        .outline-refresh,
+        .outline-refresh .navigation-widget-content,
+        .chapter-container,
+        .navigation-widget-header,
+        .outlines-widget-chaptered .kix-outlines-widget-header-contents,
+        [class*="outlines-widget"] {
+          background-color: ${bgColour || "transparent"} !important;
+        }
+
+        /* outer sidebar wrappers stay the backdrop colour so a collapsed
+           sidebar doesn't leave a thin page-coloured strip */
+        .left-sidebar-container,
+        .left-sidebar-container-content,
+        [class*="left-sidebar"] {
+          background-color: ${bgColour || "transparent"} !important;
+        }
+
         .outlines-widget-chaptered .kix-outlines-widget-header-contents {
-          background-color: ${pageColour};
+          background-color: ${bgColour || "transparent"};
         }
 
         /* comments */
@@ -119,7 +149,7 @@ function applyColours(request) {
 
         /* adding tabs text */
         .outlines-widget-chaptered .navigation-widget-header {
-          color: black;
+          color: ${textColour || "black"};
         }
 
         /* background colour of the tab in focus */
